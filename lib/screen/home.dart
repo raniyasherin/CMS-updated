@@ -1,10 +1,9 @@
 import 'dart:ui';
-import 'package:cms/screen/login.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
-
+import 'login.dart';
 
 class HomePage extends StatefulWidget {
   @override
@@ -27,25 +26,31 @@ class _HomePageState extends State<HomePage> {
       userName = prefs.getString('userName') ?? '';
     });
   }
-
-  void logoutAndDeleteUser() async {
-    try {
-      bool success = await authService.deleteUser();
-      if (success) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => LoginPage()),
-          (route) => false,
-        );
-      } else {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Failed to delete user')));
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error during logout')));
+void logoutAndDeleteUser() async {
+  try {
+    bool success = await authService.deleteUser();
+    if (success) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => LoginPage()),
+        (route) => false,
+      );
+    } else {
+      // If delete fails due to expired token, just log out locally
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => LoginPage()),
+        (route) => false,
+      );
     }
+  } catch (e) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Error during logout')));
   }
+}
+
 
   @override
   Widget build(BuildContext context) {

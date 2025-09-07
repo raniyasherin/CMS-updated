@@ -3,12 +3,11 @@ import 'dart:ui';
 import 'package:cms/screen/Settings.dart';
 import 'package:cms/screen/customer_list.dart';
 import 'package:cms/screen/home.dart';
-import 'package:cms/screen/login.dart';
 import 'package:cms/screen/report.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
-
+import 'login.dart';
 
 class ResponsiveScaffold extends StatefulWidget {
   @override

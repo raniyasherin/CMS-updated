@@ -45,7 +45,7 @@ final String baseUrl = Platform.isMacOS
   }
 
   // DELETE USER
-  Future<bool> deleteUser() async {
+Future<bool> deleteUser() async {
   try {
     final prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -55,30 +55,24 @@ final String baseUrl = Platform.isMacOS
       return false;
     }
 
-    // Use your local backend URL
     final url = Uri.parse('$baseUrl/delete');
 
-    // Make DELETE request
     final response = await http.delete(
       url,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
       },
-      body: jsonEncode({}), // some backends require a body even for DELETE
     );
 
-    // Print debug info
     print("DELETE URL: $url");
     print("Status code: ${response.statusCode}");
     print("Response body: ${response.body}");
 
     if (response.statusCode == 200) {
-      // Remove all local data after successful delete
       await prefs.clear();
       return true;
     } else {
-      print("Failed to delete user. Server returned: ${response.statusCode}");
       return false;
     }
   } catch (e) {
@@ -86,5 +80,6 @@ final String baseUrl = Platform.isMacOS
     return false;
   }
 }
+
 
 }

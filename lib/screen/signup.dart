@@ -1,3 +1,74 @@
+// import 'package:flutter/material.dart';
+// import '../services/auth_service.dart';
+
+// class SignUpPage extends StatefulWidget {
+//   @override
+//   _SignUpPageState createState() => _SignUpPageState();
+// }
+
+// class _SignUpPageState extends State<SignUpPage> {
+//   final _formKey = GlobalKey<FormState>();
+//   String name = '';
+//   String email = '';
+//   String password = '';
+//   AuthService authService = AuthService();
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(title: Text('Sign Up')),
+//       body: Padding(
+//         padding: EdgeInsets.all(16.0),
+//         child: Form(
+//           key: _formKey,
+//           child: Column(
+//             mainAxisAlignment: MainAxisAlignment.center,
+//             children: [
+//               TextFormField(
+//                 decoration: InputDecoration(labelText: 'Name'),
+//                 onChanged: (val) => name = val,
+//                 validator: (val) => val!.isEmpty ? 'Enter name' : null,
+//               ),
+//               TextFormField(
+//                 decoration: InputDecoration(labelText: 'Email'),
+//                 onChanged: (val) => email = val,
+//                 validator: (val) => val!.isEmpty ? 'Enter email' : null,
+//               ),
+//               TextFormField(
+//                 decoration: InputDecoration(labelText: 'Password'),
+//                 obscureText: true,
+//                 onChanged: (val) => password = val,
+//                 validator: (val) => val!.length < 6 ? 'Min 6 chars' : null,
+//               ),
+//               SizedBox(height: 20),
+//               ElevatedButton(
+//                 child: Text('Sign Up'),
+//                 onPressed: () async {
+//                   if (_formKey.currentState!.validate()) {
+//                     bool success = await authService.register(
+//                       name,
+//                       email,
+//                       password,
+//                     );
+//                     if (success) {
+//                       Navigator.pop(context);
+//                     } else {
+//                       ScaffoldMessenger.of(context).showSnackBar(
+//                         SnackBar(content: Text('Registration failed')),
+//                       );
+//                     }
+//                   }
+//                 },
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+
 
 
 import 'dart:ui';
