@@ -28,7 +28,9 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
     super.initState();
     _nameController = TextEditingController(text: widget.customer['name']);
     _emailController = TextEditingController(text: widget.customer['email']);
-    _addressController = TextEditingController(text: widget.customer['address']);
+    _addressController = TextEditingController(
+      text: widget.customer['address'],
+    );
     _placeController = TextEditingController(text: widget.customer['place']);
     _dobController = TextEditingController(text: widget.customer['dob']);
   }
@@ -54,23 +56,28 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
       Navigator.pop(context, result);
     } catch (e) {
       print('Error saving customer: $e');
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed to save customer')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to save customer')));
     } finally {
       setState(() => _loading = false);
     }
   }
 
-  Widget _buildTextField(String label, TextEditingController controller,
-      {bool readOnly = false,
-      VoidCallback? onTap,
-      String? Function(String?)? validator}) {
+  Widget _buildTextField(
+    String label,
+    TextEditingController controller, {
+    bool readOnly = false,
+    VoidCallback? onTap,
+    String? Function(String?)? validator,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style:
-                TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        Text(
+          label,
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
         SizedBox(height: 6),
         TextFormField(
           controller: controller,
@@ -82,10 +89,10 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
             filled: true,
             fillColor: Colors.white.withOpacity(0.15),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none),
-            contentPadding:
-                EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             hintStyle: TextStyle(color: Colors.white70),
           ),
         ),
@@ -106,41 +113,57 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
             child: Icon(Icons.person, size: 50, color: Colors.white),
           ),
           SizedBox(height: 24),
-          _buildTextField("Name", _nameController,
-              validator: (v) => v!.isEmpty ? "Enter Name" : null),
-          _buildTextField("Email", _emailController,
-              validator: (v) => v!.isEmpty ? "Enter Email" : null),
+          _buildTextField(
+            "Name",
+            _nameController,
+            validator: (v) => v!.isEmpty ? "Enter Name" : null,
+          ),
+          _buildTextField(
+            "Email",
+            _emailController,
+            validator: (v) => v!.isEmpty ? "Enter Email" : null,
+          ),
           _buildTextField("Address", _addressController),
           _buildTextField("Place", _placeController),
-          _buildTextField("DOB", _dobController,
-              readOnly: true, onTap: () async {
-            DateTime? pickedDate = await showDatePicker(
-              context: context,
-              initialDate:
-                  DateTime.tryParse(_dobController.text) ?? DateTime(2000),
-              firstDate: DateTime(1900),
-              lastDate: DateTime.now(),
-            );
-            if (pickedDate != null) {
-              setState(() {
-                _dobController.text =
-                    "${pickedDate.year}-${pickedDate.month.toString().padLeft(2, '0')}-${pickedDate.day.toString().padLeft(2, '0')}";
-              });
-            }
-          }),
+          _buildTextField(
+            "DOB",
+            _dobController,
+            readOnly: true,
+            onTap: () async {
+              DateTime? pickedDate = await showDatePicker(
+                context: context,
+                initialDate:
+                    DateTime.tryParse(_dobController.text) ?? DateTime(2000),
+                firstDate: DateTime(1900),
+                lastDate: DateTime.now(),
+              );
+              if (pickedDate != null) {
+                setState(() {
+                  _dobController.text =
+                      "${pickedDate.year}-${pickedDate.month.toString().padLeft(2, '0')}-${pickedDate.day.toString().padLeft(2, '0')}";
+                });
+              }
+            },
+          ),
           SizedBox(height: 32),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _loading ? null : _saveCustomer,
               icon: Icon(Icons.save, color: Colors.black),
-              label: Text("Update Customer",
-                  style: TextStyle(color: Colors.black,fontWeight: FontWeight.bold)),
+              label: Text(
+                "Update Customer",
+                style: TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color.fromARGB(255, 247, 232, 235),
                 padding: EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
           ),
@@ -159,7 +182,7 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-       appBar: AppBar(
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -170,7 +193,7 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
       ),
       body: Container(
         decoration: BoxDecoration(
-         gradient: LinearGradient(
+          gradient: LinearGradient(
             colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -179,30 +202,34 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding, vertical: 80),
-            child: isDesktop
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                      child: Container(
-                        width: cardWidth,
-                        padding: EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
+              horizontal: horizontalPadding,
+              vertical: 80,
+            ),
+            child:
+                isDesktop
+                    ? ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                        child: Container(
+                          width: cardWidth,
+                          padding: EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
                               color: Colors.white.withOpacity(0.2),
-                              width: 1.5),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: _buildForm(cardWidth),
                         ),
-                        child: _buildForm(cardWidth),
                       ),
+                    )
+                    : Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: _buildForm(cardWidth),
                     ),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: _buildForm(cardWidth),
-                  ),
           ),
         ),
       ),

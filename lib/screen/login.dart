@@ -1,7 +1,10 @@
 import 'dart:ui';
 import 'package:cms/screen/bottom.dart';
+import 'package:cms/screen/userBottom.dart';
+import 'package:cms/screen/userhome.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import 'home.dart';
 import 'signup.dart';
@@ -15,6 +18,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   String email = '';
   String password = '';
+
   AuthService authService = AuthService();
 
   @override
@@ -22,7 +26,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-         gradient: LinearGradient(
+          gradient: LinearGradient(
             colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -78,8 +82,10 @@ class _LoginPageState extends State<LoginPage> {
                             decoration: InputDecoration(
                               hintText: 'Email',
                               hintStyle: TextStyle(color: Colors.white70),
-                              prefixIcon:
-                                  Icon(Icons.email, color: Colors.white70),
+                              prefixIcon: Icon(
+                                Icons.email,
+                                color: Colors.white70,
+                              ),
                               filled: true,
                               fillColor: Colors.white.withOpacity(0.1),
                               border: OutlineInputBorder(
@@ -88,8 +94,8 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             onChanged: (val) => email = val,
-                            validator: (val) =>
-                                val!.isEmpty ? 'Enter email' : null,
+                            validator:
+                                (val) => val!.isEmpty ? 'Enter email' : null,
                           ),
                           SizedBox(height: 16),
 
@@ -100,8 +106,10 @@ class _LoginPageState extends State<LoginPage> {
                             decoration: InputDecoration(
                               hintText: 'Password',
                               hintStyle: TextStyle(color: Colors.white70),
-                              prefixIcon:
-                                  Icon(Icons.lock, color: Colors.white70),
+                              prefixIcon: Icon(
+                                Icons.lock,
+                                color: Colors.white70,
+                              ),
                               filled: true,
                               fillColor: Colors.white.withOpacity(0.1),
                               border: OutlineInputBorder(
@@ -110,8 +118,8 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             onChanged: (val) => password = val,
-                            validator: (val) =>
-                                val!.length < 6 ? 'Min 6 chars' : null,
+                            validator:
+                                (val) => val!.length < 6 ? 'Min 6 chars' : null,
                           ),
                           SizedBox(height: 24),
 
@@ -120,8 +128,18 @@ class _LoginPageState extends State<LoginPage> {
                             width: double.infinity,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: Colors.black,
+                                backgroundColor: const Color.fromARGB(
+                                  255,
+                                  111,
+                                  1,
+                                  1,
+                                ),
+                                foregroundColor: const Color.fromARGB(
+                                  255,
+                                  251,
+                                  242,
+                                  242,
+                                ),
                                 padding: EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
@@ -137,14 +155,48 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               onPressed: () async {
                                 if (_formKey.currentState!.validate()) {
-                                  bool success =
-                                      await authService.login(email, password);
+                                  bool success = await authService.login(
+                                    email,
+                                    password,
+                                  );
                                   if (success) {
-                                    Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) => ResponsiveScaffold()),
-                                    );
+                                    SharedPreferences prefs =
+                                        await SharedPreferences.getInstance();
+                                    final role =
+                                        prefs.getString('userRole') ?? 'user';
+                                    final userName =
+                                        prefs.getString('userName') ?? '';
+                                    final userId = prefs.getInt('userId') ?? 0;
+                                    final userRole =
+                                        prefs.getString('userRole') ?? 'user';
+
+                                    if (role == 'admin') {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (_) =>
+                                                  ResponsiveScaffold(), // admin bottom nav
+                                        ),
+                                      );
+                                    } else {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (_) => UserBottom(
+                                                userName: userName,
+                                                userId: userId,
+                                                userRole: userRole,
+                                                toggleTheme: () {
+                                                  print("Theme toggle");
+                                                },
+                                                isDarkMode:
+                                                    false, // just give default
+                                              ),
+                                        ),
+                                      );
+                                    }
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(content: Text('Login failed')),
@@ -176,7 +228,8 @@ class _LoginPageState extends State<LoginPage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (_) => SignUpPage()),
+                                      builder: (_) => SignUpPage(),
+                                    ),
                                   );
                                 },
                               ),

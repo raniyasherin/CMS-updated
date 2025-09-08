@@ -26,45 +26,38 @@ class _HomePageState extends State<HomePage> {
       userName = prefs.getString('userName') ?? '';
     });
   }
-void logoutAndDeleteUser() async {
-  try {
-    bool success = await authService.deleteUser();
-    if (success) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => LoginPage()),
-        (route) => false,
-      );
-    } else {
-      // If delete fails due to expired token, just log out locally
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.clear();
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => LoginPage()),
-        (route) => false,
-      );
-    }
-  } catch (e) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Error during logout')));
-  }
-}
 
+  void logoutAndDeleteUser() async {
+    try {
+      bool success = await authService.deleteUser();
+      final prefs = await SharedPreferences.getInstance();
+
+      if (!success) {
+        await prefs.clear();
+      }
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => LoginPage()),
+        (route) => false,
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error during logout')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 900;
-    final double horizontalPadding = isDesktop ? 40 : 16;
-
-    // Card width responsive
-    double cardWidth = isDesktop
-        ? screenWidth * 0.85
-        : double.infinity; // desktop: centered card, mobile: full width
 
     Widget pageContent = SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 20),
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 40 : 16,
+        vertical: 20,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -115,6 +108,7 @@ void logoutAndDeleteUser() async {
             ),
           ),
           SizedBox(height: 30),
+
           // Quick Actions Label
           Text(
             "Quick Actions",
@@ -125,6 +119,7 @@ void logoutAndDeleteUser() async {
             ),
           ),
           SizedBox(height: 16),
+
           // Quick Action Cards
           Wrap(
             spacing: 16,
@@ -133,28 +128,31 @@ void logoutAndDeleteUser() async {
               for (var card in [
                 {
                   'count': '12000',
-                  'title': 'customers  ',
+                  'title': 'Customers',
                   'icon': Icons.people,
-                  'color': Color.fromARGB(255, 2, 57, 140),
-                  'textColor': Colors.black
+                  'color': Color(0xFFE0F2F1),
+                  'textColor': Colors.black,
                 },
                 {
                   'icon': Icons.check_circle,
                   'title': 'Active',
                   'count': '85',
                   'color': Color(0xFFE0F2F1),
-                  'textColor': Colors.black
+                  'textColor': Colors.black,
                 },
                 {
                   'icon': Icons.cancel,
                   'title': 'Inactive',
                   'count': '35',
                   'color': Color(0xFFFFECE6),
-                  'textColor': Colors.black
+                  'textColor': Colors.black,
                 },
               ])
                 Container(
-                  width: isDesktop ? (screenWidth * 0.85 / 4) - 20 : (screenWidth - 48) / 3.2,
+                  width:
+                      isDesktop
+                          ? (screenWidth * 0.85 / 4) - 20
+                          : (screenWidth - 48) / 3.2,
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 20, horizontal: 12),
                     decoration: BoxDecoration(
@@ -176,17 +174,18 @@ void logoutAndDeleteUser() async {
                             color: card['textColor'] as Color,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        SizedBox(height: 4),
                         Text(
                           card['title'] as String,
-                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: (card['textColor'] as Color).withOpacity(0.8),
+                            color: (card['textColor'] as Color).withOpacity(
+                              0.8,
+                            ),
                           ),
                         ),
-                        SizedBox(height: 2),
+                        SizedBox(height: 8),
                         Icon(
                           card['icon'] as IconData,
                           size: 28,
@@ -198,8 +197,9 @@ void logoutAndDeleteUser() async {
                 ),
             ],
           ),
+
           SizedBox(height: 40),
-          // Customer Distribution
+          // Customer Distribution Label
           Text(
             "Customer Distribution",
             style: TextStyle(
@@ -209,7 +209,8 @@ void logoutAndDeleteUser() async {
             ),
           ),
           SizedBox(height: 20),
-          // Bar chart
+
+          // Bar Chart
           Container(
             height: isDesktop ? 310 : 300,
             width: double.infinity,
@@ -227,18 +228,29 @@ void logoutAndDeleteUser() async {
                 alignment: BarChartAlignment.spaceAround,
                 barTouchData: BarTouchData(enabled: true),
                 titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true)),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: true),
+                  ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (value, meta) {
                         switch (value.toInt()) {
                           case 0:
-                            return Text("Riyadh", style: TextStyle(color: Colors.white));
+                            return Text(
+                              "Riyadh",
+                              style: TextStyle(color: Colors.white),
+                            );
                           case 1:
-                            return Text("Jeddah", style: TextStyle(color: Colors.white));
+                            return Text(
+                              "Jeddah",
+                              style: TextStyle(color: Colors.white),
+                            );
                           case 2:
-                            return Text("Dammam", style: TextStyle(color: Colors.white));
+                            return Text(
+                              "Dammam",
+                              style: TextStyle(color: Colors.white),
+                            );
                           default:
                             return Text("");
                         }
@@ -254,11 +266,18 @@ void logoutAndDeleteUser() async {
                   ),
                   BarChartGroupData(
                     x: 1,
-                    barRods: [BarChartRodData(toY: 25, color: Color(0xFFFF8A65))],
+                    barRods: [
+                      BarChartRodData(toY: 25, color: Color(0xFFFF8A65)),
+                    ],
                   ),
                   BarChartGroupData(
                     x: 2,
-                    barRods: [BarChartRodData(toY: 15, color: Color.fromARGB(255, 225, 227, 227))],
+                    barRods: [
+                      BarChartRodData(
+                        toY: 15,
+                        color: Color.fromARGB(255, 225, 227, 227),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -268,35 +287,36 @@ void logoutAndDeleteUser() async {
       ),
     );
 
-   return Scaffold(
-  body: Container(
-    height: double.infinity,
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+    // Responsive Scaffold Body
+    return Scaffold(
+      body: Container(
+        height: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child:
+            isDesktop
+                ? Center(
+                  child: Container(
+                    width: screenWidth * 0.88,
+                    padding: EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: pageContent,
+                  ),
+                )
+                : pageContent,
       ),
-    ),
-    child: isDesktop
-        ? Center(
-            child: Container(
-              width: screenWidth * 0.88,
-              padding: EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.3),
-                  width: 1.5,
-                ),
-              ),
-              child: pageContent,
-            ),
-          )
-        : pageContent, // **mobile: no extra Center or container**
-  ),
-);
-
+    );
   }
 }

@@ -4,11 +4,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
-  // Use your Mac's local IP
-final String baseUrl = Platform.isMacOS
-    ? "http://127.0.0.1:4000/api/auth" // for desktop
-    : "http://127.0.0.1:4000/api/auth"; // for mobile/web
-
+  final String baseUrl =
+      Platform.isMacOS
+          ? "http://127.0.0.1:4000/api/auth" // for desktop
+          : "http://127.0.0.1:4000/api/auth"; // for mobile/web
 
   // REGISTER
   Future<bool> register(String name, String email, String password) async {
@@ -36,6 +35,7 @@ final String baseUrl = Platform.isMacOS
       await prefs.setString('userEmail', email);
       await prefs.setString('token', data['token']);
       await prefs.setInt('userId', data['user']['id']);
+      await prefs.setString('userRole', data['user']['role']); // save role
 
       return true;
     } else {
@@ -45,41 +45,91 @@ final String baseUrl = Platform.isMacOS
   }
 
   // DELETE USER
-Future<bool> deleteUser() async {
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+  Future<bool> deleteUser() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
 
-    if (token == null || token.isEmpty) {
-      print("No token found. User is not logged in.");
+      if (token == null) return false;
+
+      final response = await http.delete(
+        Uri.parse('$baseUrl/delete'),
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        print("Delete failed: ${response.body}");
+        return false;
+      }
+    } catch (e) {
+      print("DeleteUser error: $e");
       return false;
     }
+  }
 
-    final url = Uri.parse('$baseUrl/delete');
+  // get users
+  Future<List<dynamic>> getUsers({String search = ""}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
 
-    final response = await http.delete(
-      url,
+    if (token == null) throw Exception("No auth token found");
+
+    final response = await http.get(
+      Uri.parse("$baseUrl?search=$search"),
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
       },
     );
 
-    print("DELETE URL: $url");
-    print("Status code: ${response.statusCode}");
-    print("Response body: ${response.body}");
-
-    if (response.statusCode == 200) {
-      await prefs.clear();
-      return true;
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final data = jsonDecode(response.body);
+      if (data is List) return data;
+      if (data is Map<String, dynamic> && data.containsKey('auth')) {
+        return data['auth'];
+      }
+      throw Exception("Unexpected response format");
     } else {
-      return false;
+      throw Exception(
+        "Failed to load customers: ${response.statusCode} -> ${response.body}",
+      );
     }
-  } catch (e) {
-    print("Error in deleteUser(): $e");
-    return false;
   }
-}
 
+  // update users
+  Future<Map<String, dynamic>> updateUser(
+    int id,
+    Map<String, dynamic> user,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    if (token == null) throw Exception("No auth token found");
 
+    final response = await http.put(
+      Uri.parse("$baseUrl/$id"),
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: jsonEncode(user),
+    );
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.body.isNotEmpty) {
+        final body = jsonDecode(response.body);
+        return body['user'] ?? user; // fallback to sending back original data
+      } else {
+        return user; // backend returned no body, return input as fallback
+      }
+    } else {
+      throw Exception(
+        "Failed to update customer: ${response.statusCode} -> ${response.body}",
+      );
+    }
+  }
 }

@@ -1,80 +1,9 @@
-// import 'package:flutter/material.dart';
-// import '../services/auth_service.dart';
-
-// class SignUpPage extends StatefulWidget {
-//   @override
-//   _SignUpPageState createState() => _SignUpPageState();
-// }
-
-// class _SignUpPageState extends State<SignUpPage> {
-//   final _formKey = GlobalKey<FormState>();
-//   String name = '';
-//   String email = '';
-//   String password = '';
-//   AuthService authService = AuthService();
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(title: Text('Sign Up')),
-//       body: Padding(
-//         padding: EdgeInsets.all(16.0),
-//         child: Form(
-//           key: _formKey,
-//           child: Column(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               TextFormField(
-//                 decoration: InputDecoration(labelText: 'Name'),
-//                 onChanged: (val) => name = val,
-//                 validator: (val) => val!.isEmpty ? 'Enter name' : null,
-//               ),
-//               TextFormField(
-//                 decoration: InputDecoration(labelText: 'Email'),
-//                 onChanged: (val) => email = val,
-//                 validator: (val) => val!.isEmpty ? 'Enter email' : null,
-//               ),
-//               TextFormField(
-//                 decoration: InputDecoration(labelText: 'Password'),
-//                 obscureText: true,
-//                 onChanged: (val) => password = val,
-//                 validator: (val) => val!.length < 6 ? 'Min 6 chars' : null,
-//               ),
-//               SizedBox(height: 20),
-//               ElevatedButton(
-//                 child: Text('Sign Up'),
-//                 onPressed: () async {
-//                   if (_formKey.currentState!.validate()) {
-//                     bool success = await authService.register(
-//                       name,
-//                       email,
-//                       password,
-//                     );
-//                     if (success) {
-//                       Navigator.pop(context);
-//                     } else {
-//                       ScaffoldMessenger.of(context).showSnackBar(
-//                         SnackBar(content: Text('Registration failed')),
-//                       );
-//                     }
-//                   }
-//                 },
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
-
-
 import 'dart:ui';
 import 'package:cms/screen/login.dart';
+import 'package:cms/screen/userBottom.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -88,6 +17,7 @@ class _SignUpPageState extends State<SignUpPage> {
   String email = '';
   String password = '';
   AuthService authService = AuthService();
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -151,8 +81,10 @@ class _SignUpPageState extends State<SignUpPage> {
                               decoration: InputDecoration(
                                 hintText: 'Name',
                                 hintStyle: TextStyle(color: Colors.white70),
-                                prefixIcon:
-                                    Icon(Icons.person, color: Colors.white70),
+                                prefixIcon: Icon(
+                                  Icons.person,
+                                  color: Colors.white70,
+                                ),
                                 filled: true,
                                 fillColor: Colors.white.withOpacity(0.1),
                                 border: OutlineInputBorder(
@@ -161,8 +93,9 @@ class _SignUpPageState extends State<SignUpPage> {
                                 ),
                               ),
                               onChanged: (val) => name = val,
-                              validator: (val) =>
-                                  val!.isEmpty ? 'Enter your name' : null,
+                              validator:
+                                  (val) =>
+                                      val!.isEmpty ? 'Enter your name' : null,
                             ),
                             SizedBox(height: 16),
 
@@ -172,8 +105,10 @@ class _SignUpPageState extends State<SignUpPage> {
                               decoration: InputDecoration(
                                 hintText: 'Email',
                                 hintStyle: TextStyle(color: Colors.white70),
-                                prefixIcon:
-                                    Icon(Icons.email, color: Colors.white70),
+                                prefixIcon: Icon(
+                                  Icons.email,
+                                  color: Colors.white70,
+                                ),
                                 filled: true,
                                 fillColor: Colors.white.withOpacity(0.1),
                                 border: OutlineInputBorder(
@@ -182,8 +117,8 @@ class _SignUpPageState extends State<SignUpPage> {
                                 ),
                               ),
                               onChanged: (val) => email = val,
-                              validator: (val) =>
-                                  val!.isEmpty ? 'Enter email' : null,
+                              validator:
+                                  (val) => val!.isEmpty ? 'Enter email' : null,
                             ),
                             SizedBox(height: 16),
 
@@ -194,8 +129,10 @@ class _SignUpPageState extends State<SignUpPage> {
                               decoration: InputDecoration(
                                 hintText: 'Password',
                                 hintStyle: TextStyle(color: Colors.white70),
-                                prefixIcon:
-                                    Icon(Icons.lock, color: Colors.white70),
+                                prefixIcon: Icon(
+                                  Icons.lock,
+                                  color: Colors.white70,
+                                ),
                                 filled: true,
                                 fillColor: Colors.white.withOpacity(0.1),
                                 border: OutlineInputBorder(
@@ -204,9 +141,11 @@ class _SignUpPageState extends State<SignUpPage> {
                                 ),
                               ),
                               onChanged: (val) => password = val,
-                              validator: (val) => val!.length < 6
-                                  ? 'Password must be at least 6 characters'
-                                  : null,
+                              validator:
+                                  (val) =>
+                                      val!.length < 6
+                                          ? 'Password must be at least 6 characters'
+                                          : null,
                             ),
                             SizedBox(height: 24),
 
@@ -238,13 +177,19 @@ class _SignUpPageState extends State<SignUpPage> {
                                       password,
                                     );
                                     if (success) {
+                                      // Save details locally
+                                      SharedPreferences prefs =
+                                          await SharedPreferences.getInstance();
+                                      await prefs.setString('name', name);
+                                      await prefs.setString('email', email);
+                                      // Navigate to previous page or home
                                       Navigator.pop(context);
                                     } else {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
-                                          content: Text(
-                                              'Sign up failed, try again'),
+                                          content: Text('Registration failed'),
                                         ),
                                       );
                                     }
@@ -274,7 +219,8 @@ class _SignUpPageState extends State<SignUpPage> {
                                     Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(
-                                          builder: (_) => LoginPage()),
+                                        builder: (_) => LoginPage(),
+                                      ),
                                     );
                                   },
                                 ),

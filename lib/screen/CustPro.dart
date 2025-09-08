@@ -25,6 +25,9 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   String searchQuery = "";
   Timer? _debounce;
   TextEditingController _searchController = TextEditingController();
+  // Pagination
+  int _currentPage = 0; // ← This must exist
+  final int _rowsPerPage = 10;
 
   @override
   void initState() {
@@ -40,12 +43,16 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _fetchCustomers({String keyword = ""}) async {
+  Future<void> _fetchCustomers({String keyword = "", int page = 0}) async {
     setState(() => isLoading = true);
     try {
-      final data = await _customerService.getCustomers(search: keyword);
+      final data = await _customerService.getCustomers(
+        search: keyword,
+        page: page,
+      );
       setState(() {
         customers = data;
+        _currentPage = page; // update current page
       });
     } catch (e) {
       print("Error fetching customers: $e");
@@ -62,12 +69,18 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     });
   }
 
-  Widget _buildField(String label, String value, {Color textColor = Colors.white}) {
+  Widget _buildField(
+    String label,
+    String value, {
+    Color textColor = Colors.white,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+        Text(
+          label,
+          style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
+        ),
         SizedBox(height: 6),
         TextFormField(
           initialValue: value,
@@ -75,9 +88,10 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           style: TextStyle(color: textColor),
           decoration: InputDecoration(
             filled: true,
-            fillColor: textColor == Colors.white
-                ? Colors.white.withOpacity(0.15)
-                : Colors.white.withOpacity(0.25),
+            fillColor:
+                textColor == Colors.white
+                    ? Colors.white.withOpacity(0.15)
+                    : Colors.white.withOpacity(0.25),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide.none,
@@ -99,7 +113,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar:AppBar(
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -111,7 +125,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       body: Container(
         height: double.infinity,
         decoration: BoxDecoration(
-        gradient: LinearGradient(
+          gradient: LinearGradient(
             colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -120,68 +134,95 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(20),
-            child: isDesktop
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                      child: Container(
-                        width: cardWidth,
-                        padding: EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                              color: Colors.white.withOpacity(0.2), width: 1.5),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Center(
-                              child: CircleAvatar(
-                                radius: 60,
-                                backgroundColor: Colors.white.withOpacity(0.25),
-                                child: Icon(Icons.person,
-                                    size: 60, color: Colors.white),
-                              ),
+            child:
+                isDesktop
+                    ? ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                        child: Container(
+                          width: cardWidth,
+                          padding: EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.2),
+                              width: 1.5,
                             ),
-                            SizedBox(height: 24),
-                            _buildField("Name", widget.customer['name'] ?? '',
-                                textColor: Colors.white),
-                            _buildField("Email", widget.customer['email'] ?? '',
-                                textColor: Colors.white),
-                            _buildField("Address",
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Center(
+                                child: CircleAvatar(
+                                  radius: 60,
+                                  backgroundColor: Colors.white.withOpacity(
+                                    0.25,
+                                  ),
+                                  child: Icon(
+                                    Icons.person,
+                                    size: 60,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 24),
+                              _buildField(
+                                "Name",
+                                widget.customer['name'] ?? '',
+                                textColor: Colors.white,
+                              ),
+                              _buildField(
+                                "Email",
+                                widget.customer['email'] ?? '',
+                                textColor: Colors.white,
+                              ),
+                              _buildField(
+                                "Address",
                                 widget.customer['address'] ?? '',
-                                textColor: Colors.white),
-                            _buildField("Place", widget.customer['place'] ?? '',
-                                textColor: Colors.white),
-                            _buildField("DOB", widget.customer['dob'] ?? '',
-                                textColor: Colors.white),
-                          ],
+                                textColor: Colors.white,
+                              ),
+                              _buildField(
+                                "Place",
+                                widget.customer['place'] ?? '',
+                                textColor: Colors.white,
+                              ),
+                              _buildField(
+                                "DOB",
+                                widget.customer['dob'] ?? '',
+                                textColor: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
+                    )
+                    : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: CircleAvatar(
+                            radius: 60,
+                            backgroundColor: Colors.white.withOpacity(0.25),
+                            child: Icon(
+                              Icons.person,
+                              size: 60,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 20),
+                        _buildField("Name", widget.customer['name'] ?? ''),
+                        _buildField("Email", widget.customer['email'] ?? ''),
+                        _buildField(
+                          "Address",
+                          widget.customer['address'] ?? '',
+                        ),
+                        _buildField("Place", widget.customer['place'] ?? ''),
+                        _buildField("DOB", widget.customer['dob'] ?? ''),
+                      ],
                     ),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: CircleAvatar(
-                          radius: 60,
-                          backgroundColor:
-                           Colors.white.withOpacity(0.25),
-                          child:
-                              Icon(Icons.person, size: 60, color: Colors.white),
-                        ),
-                      ),
-                      SizedBox(height: 20),
-                      _buildField("Name", widget.customer['name'] ?? ''),
-                      _buildField("Email", widget.customer['email'] ?? ''),
-                      _buildField("Address", widget.customer['address'] ?? ''),
-                      _buildField("Place", widget.customer['place'] ?? ''),
-                      _buildField("DOB", widget.customer['dob'] ?? ''),
-                    ],
-                  ),
           ),
         ),
       ),
