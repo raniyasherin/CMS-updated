@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cms/services/customer_service.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 class EditCustomerScreen extends StatefulWidget {
   final Map<String, dynamic> customer;
@@ -28,9 +29,7 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
     super.initState();
     _nameController = TextEditingController(text: widget.customer['name']);
     _emailController = TextEditingController(text: widget.customer['email']);
-    _addressController = TextEditingController(
-      text: widget.customer['address'],
-    );
+    _addressController = TextEditingController(text: widget.customer['address']);
     _placeController = TextEditingController(text: widget.customer['place']);
     _dobController = TextEditingController(text: widget.customer['dob']);
   }
@@ -56,9 +55,9 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
       Navigator.pop(context, result);
     } catch (e) {
       print('Error saving customer: $e');
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to save customer')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to save customer')),
+      );
     } finally {
       setState(() => _loading = false);
     }
@@ -101,7 +100,7 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
     );
   }
 
-  Widget _buildForm(double cardWidth) {
+  Widget _buildForm(double width) {
     return Form(
       key: _formKey,
       child: Column(
@@ -174,65 +173,72 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final bool isDesktop = screenWidth > 800;
-    final double cardWidth = isDesktop ? 600 : double.infinity;
-    final double horizontalPadding =
-        isDesktop ? (screenWidth - cardWidth) / 2 : 16;
+    return ResponsiveBuilder(
+      builder: (context, sizingInfo) {
+        bool isDesktop = sizingInfo.isDesktop;
+        double screenWidth = sizingInfo.screenSize.width;
+        double cardWidth = isDesktop ? 600 : double.infinity;
+        double horizontalPadding = isDesktop ? (screenWidth - cardWidth) / 2 : 16;
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          "Edit Cuatomer",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding,
-              vertical: 80,
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            title: Text(
+              "Edit Customer",
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
-            child:
-                isDesktop
-                    ? ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                        child: Container(
-                          width: cardWidth,
-                          padding: EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.2),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: _buildForm(cardWidth),
-                        ),
-                      ),
-                    )
-                    : Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: _buildForm(cardWidth),
-                    ),
           ),
-        ),
-      ),
+          body: Container(
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color.fromARGB(255, 4, 74, 67),
+                  Color.fromARGB(255, 3, 41, 46),
+                  Color.fromARGB(255, 167, 164, 10),
+                ],
+                begin: Alignment.bottomLeft,
+                end: Alignment.topRight,
+              ),
+            ),
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: 80,
+                ),
+                child: isDesktop
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                          child: Container(
+                            width: cardWidth,
+                            padding: EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.2),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: _buildForm(cardWidth),
+                          ),
+                        ),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: _buildForm(cardWidth),
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

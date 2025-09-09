@@ -13,11 +13,15 @@ class _ReportScreenState extends State<ReportScreen> {
     return Scaffold(
        body: Container(
         height: double.infinity,
-        decoration: BoxDecoration(
+         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            colors: [
+              Color.fromARGB(255, 4, 74, 67),
+              Color.fromARGB(255, 3, 41, 46),
+              Color.fromARGB(255, 167, 164, 10),
+            ],
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
           ),
         ),
        )

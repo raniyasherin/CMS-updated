@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:cms/screen/usercustdetails.dart';
+import 'package:cms/screen/User/usercustdetails.dart';
 import 'package:cms/services/customer_service.dart';
 
 class UserCustomerListScreen extends StatefulWidget {
@@ -80,11 +80,15 @@ Future<void> _fetchCustomers({String keyword = "", int page = 0}) async {
         ),
       ),
       body: Container(
-        decoration: BoxDecoration(
+         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF4DB6AC), Color(0xFFFF8A65)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            colors: [
+              Color.fromARGB(255, 4, 74, 67),
+              Color.fromARGB(255, 3, 41, 46),
+              Color.fromARGB(255, 167, 164, 10),
+            ],
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
           ),
         ),
         child: SafeArea(
